@@ -40,9 +40,19 @@ jwt = JWTManager(app)
 
 # JWT configuration - simplified
 
-# CORS configuration - Comprehensive setup for development
+# CORS configuration - Comprehensive setup for development and production
+# Note: For production, set CLIENT_URL environment variable with specific Vercel URL
 CORS(app, 
-     origins=['http://localhost:3000', 'http://127.0.0.1:3000'],
+     origins=[
+         'http://localhost:3000', 'http://127.0.0.1:3000', 
+         'http://localhost:3001', 'http://127.0.0.1:3001', 
+         'http://localhost:3002', 'http://127.0.0.1:3002', 
+         'http://192.168.68.109:3000', 'http://192.168.68.109:3001', 
+         'http://192.168.56.1:3000', 'http://192.168.56.1:3001',
+         # Production domains - add your specific Vercel URL via CLIENT_URL env var
+         # Example: 'https://your-app-name.vercel.app'
+         os.getenv('CLIENT_URL', '')
+     ],
      methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
      allow_headers=['Content-Type', 'Authorization', 'X-Requested-With'],
      supports_credentials=True,
@@ -100,4 +110,9 @@ def create_tables():
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    
+    # Get port from environment variable (for Railway/Heroku)
+    port = int(os.getenv('PORT', 5000))
+    debug = os.getenv('FLASK_ENV') != 'production'
+    
+    app.run(debug=debug, host='0.0.0.0', port=port)
